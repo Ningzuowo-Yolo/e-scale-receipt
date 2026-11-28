@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电子秤结算单</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7fb;--card:#fff;--ink:#182433;--muted:#66758a;--line:#dce5ef;--blue:#1769aa;--green:#178253;--soft:#eaf3fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#eaf3fb,#f7fafc 45%,#edf5ef);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);display:grid;place-items:center;padding:24px}
+.receipt{width:min(100%,430px);background:var(--card);border-radius:24px;box-shadow:0 18px 55px rgba(25,50,78,.15);overflow:hidden}
+.head{padding:30px 28px 24px;background:linear-gradient(135deg,#1769aa,#16837a);color:#fff}
+.eyebrow{font-size:13px;letter-spacing:.18em;opacity:.8}.head h1{margin:9px 0 6px;font-size:27px}.head p{margin:0;opacity:.85;font-size:14px}
+.content{padding:26px 28px 30px}.item{display:flex;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px dashed var(--line);font-size:17px}.item:first-child{border-top:1px dashed var(--line)}.label{color:var(--muted)}.value{font-weight:700;text-align:right}.total{margin:22px 0 0;padding:20px;border-radius:16px;background:var(--soft);display:flex;justify-content:space-between;align-items:end}.total .label{font-size:15px}.total .value{font-size:30px;color:var(--green)}.value small{font-size:16px;margin-left:3px}.meta{margin-top:22px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px}.actions{display:flex;gap:10px;margin-top:24px}.actions button{flex:1;border:0;border-radius:12px;padding:13px 10px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}.actions button.secondary{background:#e8eef5;color:#24384f}.empty{display:none;color:var(--muted);line-height:1.8}.footer{padding:0 28px 26px;color:#8895a5;font-size:12px;text-align:center}@media print{body{background:#fff;padding:0}.receipt{box-shadow:none;border-radius:0;width:100%}.actions{display:none}.head{background:#fff;color:#111;border-bottom:2px solid #111}.head p{color:#555}}
+</style>
+</head>
+<body>
+<main class="receipt" id="receipt">
+  <header class="head"><div class="eyebrow">SMART SCALE RECEIPT</div><h1>电子秤结算单</h1><p>扫码查看本次称重结果</p></header>
+  <section class="content">
+    <div id="normal">
+      <div class="item"><span class="label">商品名称</span><span class="value" id="itemName">--</span></div>
+      <div class="item"><span class="label">商品单价</span><span class="value"><span id="unitPrice">--</span><small>元/千克</small></span></div>
+      <div class="item"><span class="label">商品重量</span><span class="value"><span id="weight">--</span><small>克</small></span></div>
+      <div class="total"><span class="label">商品总价</span><span class="value"><span id="total">--</span><small>元</small></span></div>
+      <div class="meta"><span id="dateText">--</span><span>请核对后完成结算</span></div>
+      <div class="actions"><button type="button" onclick="window.print()">打印结算单</button><button class="secondary" type="button" onclick="location.reload()">重新读取</button></div>
+    </div>
+    <div class="empty" id="empty">没有检测到结算参数。<br>请重新扫描电子秤屏幕上的二维码。</div>
+  </section>
+  <footer class="footer">本页面只读取二维码中的结算数据，不上传或保存个人信息</footer>
+</main>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const price = q.get('p');
+  const weight = q.get('w');
+  const total = q.get('t');
+  const item = q.get('n');
+  if (!price || !weight || !total) {
+    document.getElementById('normal').style.display = 'none';
+    document.getElementById('empty').style.display = 'block';
+    return;
+  }
+  const num = (v) => Number.isFinite(Number(v)) ? Number(v) : 0;
+  document.getElementById('itemName').textContent = item || '散装商品';
+  document.getElementById('unitPrice').textContent = num(price).toFixed(2);
+  document.getElementById('weight').textContent = num(weight).toFixed(1);
+  document.getElementById('total').textContent = num(total).toFixed(2);
+  const rawTime = q.get('ts');
+  const date = rawTime && !Number.isNaN(Number(rawTime)) ? new Date(Number(rawTime)) : new Date();
+  document.getElementById('dateText').textContent = date.toLocaleString('zh-CN', {hour12:false});
+})();
+</script>
+</body>
+</html>
