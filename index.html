@@ -32,10 +32,21 @@
 <script>
 (() => {
   const q = new URLSearchParams(location.search);
-  const price = q.get('p');
-  const weight = q.get('w');
-  const total = q.get('t');
-  const item = q.get('n');
+  let price = q.get('p');
+  let weight = q.get('w');
+  let total = q.get('t');
+  let item = q.get('n');
+  const compact = q.get('d');
+  if (compact) {
+    const parts = compact.split(',');
+    if (parts.length >= 3) {
+      /* Compact: price cents, weight x10, total cents */
+      price = (Number(parts[0]) / 100).toFixed(2);
+      weight = (Number(parts[1]) / 10).toFixed(1);
+      total = (Number(parts[2]) / 100).toFixed(2);
+      item = parts[3] || item;
+    }
+  }
   if (!price || !weight || !total) {
     document.getElementById('normal').style.display = 'none';
     document.getElementById('empty').style.display = 'block';
