@@ -20,7 +20,7 @@
     <div id="normal">
       <div class="item"><span class="label">商品名称</span><span class="value" id="itemName">--</span></div>
       <div class="item"><span class="label">商品单价</span><span class="value"><span id="unitPrice">--</span><small>元/千克</small></span></div>
-      <div class="item"><span class="label">商品重量</span><span class="value"><span id="weight">--</span><small>克</small></span></div>
+      <div class="item"><span class="label">商品重量</span><span class="value"><span id="weight">--</span><small id="weightUnitLabel">g</small></span></div>
       <div class="total"><span class="label">商品总价</span><span class="value"><span id="total">--</span><small>元</small></span></div>
       <div class="meta"><span id="dateText">--</span><span>请核对后完成结算</span></div>
       <div class="actions"><button type="button" onclick="window.print()">打印结算单</button><button class="secondary" type="button" onclick="location.reload()">重新读取</button></div>
@@ -36,13 +36,17 @@
   let weight = q.get('w');
   let total = q.get('t');
   let item = q.get('n');
+  let weightUnit = q.get('u') === 'kg' ? 'kg' : 'g';
   const compact = q.get('d');
   if (compact) {
     const parts = compact.split(',');
     if (parts.length >= 3) {
-      /* Compact: price cents, weight x10, total cents */
+      /* Compact: price cents, raw weight x10 (g), total cents.
+       * u=kg converts the same raw value to kg; u=g keeps grams. */
       price = (Number(parts[0]) / 100).toFixed(2);
-      weight = (Number(parts[1]) / 10).toFixed(1);
+      weight = weightUnit === 'kg'
+        ? (Number(parts[1]) / 10000).toFixed(4)
+        : (Number(parts[1]) / 10).toFixed(1);
       total = (Number(parts[2]) / 100).toFixed(2);
       item = parts[3] || item;
     }
@@ -55,7 +59,9 @@
   const num = (v) => Number.isFinite(Number(v)) ? Number(v) : 0;
   document.getElementById('itemName').textContent = item || '散装商品';
   document.getElementById('unitPrice').textContent = num(price).toFixed(2);
-  document.getElementById('weight').textContent = num(weight).toFixed(1);
+  document.getElementById('weight').textContent =
+    weightUnit === 'kg' ? num(weight).toFixed(4) : num(weight).toFixed(1);
+  document.getElementById('weightUnitLabel').textContent = weightUnit;
   document.getElementById('total').textContent = num(total).toFixed(2);
   const rawTime = q.get('ts');
   const date = rawTime && !Number.isNaN(Number(rawTime)) ? new Date(Number(rawTime)) : new Date();
