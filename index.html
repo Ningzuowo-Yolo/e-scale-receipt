@@ -19,7 +19,7 @@
   <section class="content">
     <div id="normal">
       <div class="item"><span class="label">商品名称</span><span class="value" id="itemName">--</span></div>
-      <div class="item"><span class="label">商品单价</span><span class="value"><span id="unitPrice">--</span><small>元/千克</small></span></div>
+      <div class="item"><span class="label">商品单价</span><span class="value"><span id="unitPrice">--</span><small id="priceUnitLabel">元/kg</small></span></div>
       <div class="item"><span class="label">商品重量</span><span class="value"><span id="weight">--</span><small id="weightUnitLabel">g</small></span></div>
       <div class="total"><span class="label">商品总价</span><span class="value"><span id="total">--</span><small>元</small></span></div>
       <div class="meta"><span id="dateText">--</span><span>请核对后完成结算</span></div>
@@ -37,6 +37,7 @@
   let total = q.get('t');
   let item = q.get('n');
   let weightUnit = q.get('u') === 'kg' ? 'kg' : 'g';
+  let priceUnit = q.get('pu') === 'kg' ? 'kg' : 'g';
   const compact = q.get('d');
   if (compact) {
     const parts = compact.split(',');
@@ -59,6 +60,7 @@
   const num = (v) => Number.isFinite(Number(v)) ? Number(v) : 0;
   document.getElementById('itemName').textContent = item || '散装商品';
   document.getElementById('unitPrice').textContent = num(price).toFixed(2);
+  document.getElementById('priceUnitLabel').textContent = '元/' + priceUnit;
   document.getElementById('weight').textContent =
     weightUnit === 'kg' ? num(weight).toFixed(4) : num(weight).toFixed(1);
   document.getElementById('weightUnitLabel').textContent = weightUnit;
